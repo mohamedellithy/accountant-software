@@ -53,9 +53,7 @@
                             <table class="table" Cellpadding="6px">
                                 <thead class="table-light">
                                     <tr height="25" style="background-color:#eee;">
-                                        <th height="15" style="padding:35px !important"></th>
                                         <th height="15" style="padding:35px !important">البيان</th>
-                                        <th height="15" style="padding:35px !important">الوحدة</th>
                                         <th height="15" style="padding:35px !important">الكمية</th>
                                         <th height="15" style="padding:35px !important">السعر</th>
                                         <th height="15" style="padding:35px !important">الاجمالى</th>
@@ -64,64 +62,55 @@
                                 <tbody>
                                     @foreach($order->orderItems as $order_item)
                                         <tr style="padding:35px">
-                                            <td height="25" align="center">{{ $loop->iteration }}</td>
                                             <td height="25" align="center">{{ $order_item->product->name }}</td>
-                                            <td height="25" align="center"></td>
                                             <td height="25" align="center">{{ $order_item->qty }}</td>
                                             <td height="25" align="center">{{ formate_price($order_item->price) }}</td>
-                                            <td height="25" align="center">{{ formate_price($order_item->price * $order_item->qty)  }}</td>
+                                            <td height="25" align="center">{{ formate_price($order_item->price * $order_item->qty) }}</td>
                                         </tr>
                                     @endforeach
                                     <tr height="35">
-                                        <td></td>
                                         <td height="35" align="center">
                                             اجمالى البيان فقط قدرة
                                         </td>
-                                        <td colspan="4" height="35" align="center">{{ formate_price($order->sub_total) }}</td>
+                                        <td colspan="3" height="35" align="center">{{ formate_price($order->sub_total) }}</td>
                                     </tr>
                                     <tr height="45">
-                                        <td></td>
                                         <td height="35" align="center">
                                             الخصم المطبق
                                         </td>
-                                        <td colspan="4" height="35" align="center">{{ formate_price($order->discount) }}</td>
+                                        <td colspan="3" height="35" align="center">{{ formate_price($order->discount) }}</td>
                                     </tr>
                                     <tr height="45">
-                                        <td></td>
                                         <td height="35" align="center">
                                             اجمالى القيمة النهائية
                                         </td>
-                                        <td colspan="4" height="35" align="center">{{ formate_price($order->total_price) }}</td>
+                                        <td colspan="3" height="35" align="center">{{ formate_price($order->total_price) }}</td>
                                     </tr>
                                     <tr height="35">
-                                        <td></td>
                                         <td height="35" align="center">
                                             مدفوع نقدا
                                         </td>
-                                        <td colspan="4" height="35" align="center">{{ formate_price($order->order_payments_sum_value) }}</td>
+                                        <td colspan="3" height="35" align="center">{{ formate_price($order->order_payments_sum_value) }}</td>
                                     </tr>
                                     <tr>
-                                        <td></td>
                                         <td>
                                             الباقي من ثمن الفاتورة
                                         </td>
-                                        <td colspan="4" style="text-align: left;padding-left: 56px;">
+                                        <td colspan="3" style="text-align: left;padding-left: 20px;">
                                             {{ formate_price(($order->total_price - $order->order_payments_sum_value)) }}
                                         </td>
                                     </tr>
                                      <tr>
-                                         <td></td>
                                          <td>
                                              مبالغ سابقة
                                          </td>
-                                         <td colspan="4" style="text-align: left;padding-left: 56px;">{{ formate_price(-$previous_balance) }}</td>
+                                         <td colspan="3" style="text-align: left;padding-left: 20px;">{{ formate_price(-$previous_balance) }}</td>
                                      </tr>
                                      <tr>
-                                         <td></td>
                                          <td>
                                              اجمالى الباقي
                                          </td>
-                                         <td colspan="4" style="text-align: left;padding-left: 56px;">
+                                         <td colspan="3" style="text-align: left;padding-left: 20px;">
                                              {{ formate_price(-$current_balance) }}
                                          </td>
                                      </tr>
@@ -192,4 +181,4 @@
       <span>واتساب / جوال: 201026051966 - 201080766906</span>
   </div>
  </body>
- <html>
+ </html>

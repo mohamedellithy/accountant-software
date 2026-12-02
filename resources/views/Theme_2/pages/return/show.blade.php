@@ -29,8 +29,7 @@
                                 <span>{{ date('Y/m/d',strtotime($customerReturn->created_at)) }}</span>
                             </div>
                         </div>
-                        <br/>
-                        <p>
+                        <p class="invoice-type-title mt-2 mb-1">
                             <strong>
                                 {{ $customerReturn->type_return == 'sale' ? 'فاتورة مرتجع مبيعات' : 'فاتورة مرتجع مشتريات' }}
                             </strong>
@@ -40,17 +39,16 @@
                                 <strong>
                                      المطلوب من السيد /
                                 </strong>
-
+                                {{ $customerReturn?->customer?->name }}
                             </label>
-                            <label> <strong class="customsce">فاتورة مرتجع رقم  ({{ $customerReturn->order_number }}) </strong></label>
+                            <label><strong class="customsce">فاتورة مرتجع رقم ({{ $customerReturn->order_number }})</strong></label>
                         </div>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive text-nowrap">
-                            <table class="table">
+                            <table class="table invoice-items-table">
                                 <thead class="table-light">
                                     <tr>
-                                        <th></th>
                                         <th>البيان</th>
                                         <th>الكمية</th>
                                         <th>السعر</th>
@@ -59,36 +57,32 @@
                                 </thead>
                                 <tbody>
                                     @foreach($customerReturn->returnitems as $return_item)
-                                        <tr>
-                                            <td>{{ $loop->iteration }}</td>
+                                        <tr class="item-row">
                                             <td>{{ $return_item->product->name }}</td>
                                             <td>{{ $return_item->quantity }}</td>
                                             <td>{{ formate_price($return_item->price) }}</td>
-                                            <td>{{ formate_price($return_item->price * $return_item->quantity)  }}</td>
+                                            <td>{{ formate_price($return_item->price * $return_item->quantity) }}</td>
                                         </tr>
                                     @endforeach
-                                    <tr>
-                                        <td></td>
-                                        <td>
-                                            اجمالى القيمة النهائية
-                                        </td>
-                                        <td colspan="4" style="text-align: left;padding-left: 56px;">{{ formate_price($customerReturn->total_price) }}</td>
+                                    <tr class="summary-row summary-row-start summary-row-highlight" style="border-top:2px solid black">
+                                        <td>اجمالى القيمة النهائية</td>
+                                        <td colspan="3" class="invoice-summary-val">{{ formate_price($customerReturn->total_price) }}</td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div class="d-flex footer" style="justify-content: space-between;padding-top: 15px;">
+                        <div class="d-flex footer" style="justify-content: space-between;padding-top: 10px;">
                             <label>
                                 <strong>
                                     المستلم /
                                 </strong>
-
+                                {{ $customerReturn?->customer?->name }}
                             </label>
                             <label>
-                                <strong  class="signature">
+                                <strong class="signature">
                                     التوقيع /
                                 </strong>
-                                ............................................................
+                                ...........
                             </label>
                         </div>
                     </div>
@@ -140,6 +134,11 @@
     .table td{
         border: 1px solid #cac7c7;
         /* text-align: left; */
+    }
+    .invoice-summary-val{
+        text-align: left;
+        padding-left: 24px !important;
+        font-weight: 600;
     }
     .invoice-header{
         flex-direction: row;

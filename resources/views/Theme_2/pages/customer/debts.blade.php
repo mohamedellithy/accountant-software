@@ -46,7 +46,7 @@
                     <a href="{{ route('admin.customer-debts.export', ['search' => $search]) }}" class="btn btn-outline-success w-100 py-2"><i class="bx bx-file me-1"></i>تصدير إكسيل</a>
                 </div>
                 <div class="col-12 col-md-2">
-                    <button type="button" onclick="printDiv('print-area')" class="btn btn-outline-secondary w-100 py-2"><i class="bx bx-printer me-1"></i>طباعة</button>
+                    <button type="button" onclick="printDiv('print-area', 'a4')" class="btn btn-outline-secondary w-100 py-2"><i class="bx bx-printer me-1"></i>طباعة</button>
                 </div>
             </form>
         </div>

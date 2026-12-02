@@ -26,6 +26,7 @@ class SettingController extends Controller
             'manager_name' => 'nullable|string|max:255',
             'navbar_color' => 'nullable|string|max:7',
             'sidebar_color' => 'nullable|string|max:7',
+            'pos_paper_width' => 'nullable|in:58,80',
             'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ], [
             'logo_pdf_title.required' => 'اسم المؤسسة مطلوب',
@@ -39,6 +40,7 @@ class SettingController extends Controller
         Setting::set('manager_name', $data['manager_name'] ?? '');
         Setting::set('navbar_color', $request->input('navbar_color', '#ffffff'));
         Setting::set('sidebar_color', $request->input('sidebar_color', '#1e293b'));
+        Setting::set('pos_paper_width', $request->input('pos_paper_width', '80'));
 
         if ($request->hasFile('logo')) {
             $logoFile = $request->file('logo');

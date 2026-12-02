@@ -34,26 +34,24 @@
                             </div>
                             <div class="date d-flex">
                                 <strong>تحرير في </strong>
-                                <span>12 / 12 / 2012</span>
+                                <span>{{ $order->created_at ? date('Y-m-d', strtotime($order->created_at)) : date('Y-m-d') }}</span>
                             </div>
                         </div>
-                        <br/>
-                        <div class="d-flex custom" style="justify-content: space-between;">
+                        <div class="d-flex custom mt-2" style="justify-content: space-between;">
                             <label>
                                 <strong class="customfir">
                                      المطلوب من السيد /
                                 </strong>
-
+                                {{ $order?->supplier?->name }}
                             </label>
-                            <label> <strong class="customsce">فاتورة رقم  ({{ $order->order_number }}) </strong></label>
+                            <label><strong class="customsce">فاتورة رقم ({{ $order->order_number }})</strong></label>
                         </div>
                     </div>
                     <div class="card-body">
-                        <div class="table-responsive text-nowrap" style="">
-                            <table class="table">
+                        <div class="table-responsive text-nowrap">
+                            <table class="table invoice-items-table">
                                 <thead class="table-light">
                                     <tr>
-                                        <th></th>
                                         <th>البيان</th>
                                         <th>الكمية</th>
                                         <th>السعر</th>
@@ -62,65 +60,48 @@
                                 </thead>
                                 <tbody>
                                     @foreach($order->invoice_items as $item)
-                                        <tr>
-                                            <td>{{ $loop->iteration }}</td>
+                                        <tr class="item-row">
                                             <td>{{ $item->product->name }}</td>
-
                                             <td>{{ $item->qty }}</td>
                                             <td>{{ formate_price($item->price) }}</td>
-                                            <td>{{ formate_price($item->price * $item->qty)  }}</td>
+                                            <td>{{ formate_price($item->price * $item->qty) }}</td>
                                         </tr>
                                     @endforeach
-                                    <tr>
-                                        <td></td>
-                                        <td>
-                                            اجمالى القيمة النهائية
-                                        </td>
-                                        <td colspan="4" style="text-align: left;padding-left: 56px;">{{ formate_price($order->total_price) }}</td>
+                                    <tr class="summary-row summary-row-start summary-row-highlight" style="border-top:2px solid black">
+                                        <td>اجمالى القيمة النهائية</td>
+                                        <td colspan="3" class="invoice-summary-val">{{ formate_price($order->total_price) }}</td>
                                     </tr>
-                                    <tr>
-                                        <td></td>
-                                        <td>
-                                            اجمالى القيمة المدفوع
-                                        </td>
-                                        <td colspan="4" style="text-align: left;padding-left: 56px;">{{ formate_price($order->invoice_payments()->sum('value')) }}</td>
+                                    <tr class="summary-row">
+                                        <td>اجمالى القيمة المدفوع</td>
+                                        <td colspan="3" class="invoice-summary-val">{{ formate_price($order->invoice_payments()->sum('value')) }}</td>
                                     </tr>
-                                    <tr>
-                                        <td></td>
-                                        <td>
-                                            اجمالى الباقي من الفاتورة
-                                        </td>
-                                        <td colspan="4" style="text-align: left;padding-left: 56px;">{{ formate_price($order->total_price - $order->invoice_payments()->sum('value')) }}</td>
+                                    <tr class="summary-row">
+                                        <td>اجمالى الباقي من الفاتورة</td>
+                                        <td colspan="3" class="invoice-summary-val">{{ formate_price($order->total_price - $order->invoice_payments()->sum('value')) }}</td>
                                     </tr>
-                                     <tr>
-                                         <td></td>
-                                         <td>
-                                             مبالغ سابقة
-                                         </td>
-                                         <td colspan="4" style="text-align: left;padding-left: 56px;">{{ formate_price($previous_balance) }}</td>
-                                     </tr>
-                                     <tr>
-                                         <td></td>
-                                         <td>
-                                             اجمالى الباقي
-                                         </td>
-                                         <td colspan="4" style="text-align: left;padding-left: 56px;">{{ formate_price($current_balance) }}</td>
-                                     </tr>
+                                    <tr class="summary-row">
+                                        <td>مبالغ سابقة</td>
+                                        <td colspan="3" class="invoice-summary-val">{{ formate_price($previous_balance) }}</td>
+                                    </tr>
+                                    <tr class="summary-row summary-row-highlight">
+                                        <td>اجمالى الباقي</td>
+                                        <td colspan="3" class="invoice-summary-val">{{ formate_price($current_balance) }}</td>
+                                    </tr>
                                 </tbody>
                             </table>
                         </div>
-                        <div class="d-flex footer" style="justify-content: space-between;padding-top: 15px;">
+                        <div class="d-flex footer" style="justify-content: space-between;padding-top: 10px;">
                             <label>
                                 <strong>
                                     المستلم /
                                 </strong>
-
+                                {{ $order?->supplier?->name }}
                             </label>
                             <label>
                                 <strong class="signature">
                                     التوقيع /
                                 </strong>
-                                ............................................................
+                                ...........
                             </label>
                         </div>
                         <hr/>
@@ -161,7 +142,8 @@
                    <div class="card-body">
                         <a href="{{ route('admin.purchasing-invoices.edit',$order->id) }}" class="btn btn-danger btn-sm" data-product-id="{{ $order->id }}">
                             تعديل الفاتورة
-                        </a>
+                        </a><br/><br/>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="printDiv('DivIdToPrint', 'pos');">طباعة الفاتورة</button>
                         <a href="{{ route('admin.download-pdf-purchasing-invoices-bill',['id' => $order->id]) }}" class="btn btn-success btn-sm">تنزيل الفاتورة</a>
                    </div>
                </div>
@@ -185,6 +167,11 @@
     .table td{
         border: 1px solid #cac7c7;
         /* text-align: left; */
+    }
+    .invoice-summary-val{
+        text-align: left;
+        padding-left: 24px !important;
+        font-weight: 600;
     }
     .invoice-header{
         flex-direction: row;

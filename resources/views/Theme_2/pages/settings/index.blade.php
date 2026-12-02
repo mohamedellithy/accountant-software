@@ -79,6 +79,18 @@
                                 @enderror
                             </div>
 
+                            <!-- POS Paper Width -->
+                            <div class="mb-3 col-md-6">
+                                <label class="form-label fw-bold" for="pos_paper_width">عرض ورق طباعة الفواتير (POS)</label>
+                                <select class="form-select form-select-lg" id="pos_paper_width" name="pos_paper_width">
+                                    <option value="80" {{ old('pos_paper_width', get_setting('pos_paper_width', '80')) == '80' ? 'selected' : '' }}>80 مم (المقاس القياسي)</option>
+                                    <option value="58" {{ old('pos_paper_width', get_setting('pos_paper_width', '80')) == '58' ? 'selected' : '' }}>58 مم (ورق حراري صغير)</option>
+                                </select>
+                                @error('pos_paper_width')
+                                    <span class="text-danger fs-6">{{ $message }}</span>
+                                @enderror
+                            </div>
+
                             <!-- Logo Upload -->
                             <div class="mb-4 col-md-12">
                                 <label class="form-label fw-bold d-block" for="logo">شعار المؤسسة (اختياري)</label>

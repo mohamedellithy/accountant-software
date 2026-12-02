@@ -128,26 +128,9 @@
 
         @media print {
             @page {
-                size: 80mm auto !important; /* width: 8 cm (80mm), height: auto */
-                margin: 0 !important; /* remove default margins */
+                margin: 10mm;
             }
-
-            body {
-                width: 80mm !important;
-                margin: 0;
-                padding: 0;
-                font-family: Arial, sans-serif;
-                font-size: 12px;
-            }
-
-            .receipt {
-                width: 100% !important;
-                padding: 4mm !important;
-            }
-
-            /* Optional: Remove headers/footers from Chrome print */
-            @page :footer { display: none !important }
-            @page :header { display: none !important }
+        }
     </style>
     
     <!-- Dynamic Navbar & Sidebar Customization Styles -->
@@ -294,232 +277,386 @@
             jQuery('.form-select2').select2();
         });
 
-        // print div
-        function printDiv(element_id){
-            var divToPrint=document.getElementById(element_id);
-            var newWin=window.open('','Print-Window','width=400,height=600');
-            const printStyles = `
-                <style>
-                    @media print and (max-width: 200px) {
-                        .table{
-                            with:100%;
-                            text-align: right;
-                            border:1px solid gray !important;
-                        }
-                        .table tr td,
-                        .table th td {
-                            text-align: right;
-                            font-size: 11px;
-                            font-weight: bold;
-                        }
-                        .table tr td
-                        {
-                            margin:0px;
-                            border:1px solid gray !important;
-                        }
-                        .table-responsive {
-                            overflow-x: visible;
-                            min-height: 225px;
-                        }
-                        .text-nowrap {
-                            white-space: nowrap !important;
-                        }
-                        .card {
-                            box-shadow: 0px 0px;
-                            border-radius: 0px;
-                            background-clip: padding-box;
-                            position: relative;
-                            display: flex;
-                            flex-direction: column;
-                            min-width: 0;
-                            word-wrap: break-word;
-                            background-color: #fff;
-                            border: 0 solid #d9dee3;
-                        }
-                        .card-body{
-                            flex: 1 1 auto;
-                            padding: 1.5rem 1.5rem;
-                        }
-                        .card-header {
-                            padding: 1.5rem 1.5rem;
-                            margin-bottom: 0;
-                            background-color: transparent;
-                            border-bottom: 0 solid #d9dee3;
-                        }
-                        .py-3 {
-                            padding-top: 1rem !important;
-                            padding-bottom: 1rem !important;
-                        }
-                        .card-header, .card-footer {
-                            border-color: #d9dee3;
-                        }
-                        table {
-                            caption-side: bottom;
-                            border-collapse: collapse;
-                        }
-                        .table {
-                            --bs-table-bg: transparent;
-                            --bs-table-accent-bg: transparent;
-                            --bs-table-striped-color: #697a8d;
-                            --bs-table-striped-bg: #f9fafb;
-                            --bs-table-active-color: #697a8d;
-                            --bs-table-active-bg: rgba(67, 89, 113, 0.1);
-                            --bs-table-hover-color: #697a8d;
-                            --bs-table-hover-bg: rgba(67, 89, 113, 0.06);
-                            width: 100%;
-                            color: #697a8d;
-                            vertical-align: middle;
-                            border-color: #d9dee3;
-                        }
-                        .table>thead {
-                            vertical-align: bottom;
-                        }
-                        .table tr {
-                            border: 1px solid gray;
-                        }
-                        .table-light th {
-                            color: #566a7f !important;
-                            border-left: 1px solid lightgray;
-                            padding: 6px 3px;
-                            text-transform: uppercase;
-                            font-size: 0.75rem;
-                            letter-spacing: 1px;
-                        }
-                        .table> :not(caption)>*>* {
-                            background-color: var(--bs-table-bg);
-                            box-shadow: inset 0 0 0 9999px var(--bs-table-accent-bg);
-                        }
-                    }
+        // print div (supports 'pos' thermal receipt mode and 'a4' report mode)
+        function printDiv(element_id, mode = 'pos') {
+            var divToPrint = document.getElementById(element_id);
+            if (!divToPrint) return;
 
-                    .table{
-                        with:100%;
-                        text-align: right;
-                        border:1px solid gray !important;
+            var posWidth = {{ in_array((int) get_setting('pos_paper_width', 80), [58, 80]) ? (int) get_setting('pos_paper_width', 80) : 80 }};
+            var isNarrow = posWidth <= 58;
+            var isA4 = (mode === 'a4');
+            var winWidth = isA4 ? 950 : (isNarrow ? 320 : 420);
+            var newWin = window.open('', 'Print-Window', 'width=' + winWidth + ',height=650');
+
+            var posStyles = `
+                <style>
+                    @page {
+                        size: ${posWidth}mm auto;
+                        margin: 0;
                     }
-                    .table tr td,
-                    .table th td {
-                        text-align: right;
-                        font-size: 11px;
-                        font-weight: bold;
+                    * {
+                        box-sizing: border-box !important;
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                        letter-spacing: 0 !important;
                     }
-                    .table tr td
-                    {
-                        margin:0px;
-                        border:1px solid gray !important;
+                    html, body {
+                        width: 100%;
+                        max-width: ${posWidth}mm;
+                        margin: 0 auto !important;
+                        padding: 0 !important;
+                        background: #ffffff !important;
+                        color: #000000 !important;
+                        font-family: 'Tahoma', 'Segoe UI', Arial, sans-serif !important;
+                        font-size: ${isNarrow ? '9.5px' : '11.5px'} !important;
+                        font-weight: 600 !important;
+                        line-height: 1.35 !important;
+                        direction: rtl !important;
                     }
-                    .table-responsive {
-                        overflow-x: visible;
-                        min-height: 225px;
+                    .pos-receipt {
+                        width: 100%;
+                        padding: ${isNarrow ? '1.5mm 2mm' : '2mm 3mm'};
+                        margin: 0;
+                    }
+                    .card, .card-header, .card-body, .py-3, .mb-4, .table-responsive {
+                        padding: 0 !important;
+                        margin: 0 !important;
+                        border: none !important;
+                        box-shadow: none !important;
+                        background: #ffffff !important;
+                        min-height: 0 !important;
+                        overflow: visible !important;
                     }
                     .text-nowrap {
+                        white-space: normal !important;
+                    }
+                    .d-flex {
+                        display: flex !important;
+                    }
+                    .align-items-center {
+                        align-items: center !important;
+                    }
+                    /* Header */
+                    .card-header br {
+                        display: none !important;
+                    }
+                    .invoice-header {
+                        display: flex !important;
+                        flex-direction: column !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        text-align: center !important;
+                        gap: 2px !important;
+                        padding-bottom: 4px !important;
+                        margin-bottom: 4px !important;
+                        border-bottom: 1.5px dashed #000000 !important;
+                    }
+                    .invoice-header > div {
+                        display: flex !important;
+                        flex-direction: column !important;
+                        align-items: center !important;
+                        justify-content: center !important;
+                        width: 100% !important;
+                        margin: 0 !important;
+                    }
+                    .invoice-header img {
+                        max-height: ${isNarrow ? '30px' : '40px'} !important;
+                        max-width: ${isNarrow ? '90px' : '120px'} !important;
+                        object-fit: contain !important;
+                        display: block !important;
+                        margin: 0 auto 2px auto !important;
+                    }
+                    .invoice-header .head {
+                        text-align: center !important;
+                    }
+                    .invoice-header .head strong {
+                        font-size: ${isNarrow ? '12.5px' : '15px'} !important;
+                        font-weight: 800 !important;
+                        color: #000000 !important;
+                        display: block !important;
+                        line-height: 1.25 !important;
+                    }
+                    .invoice-header .head p {
+                        margin: 2px 0 0 0 !important;
+                        font-size: ${isNarrow ? '9.5px' : '11px'} !important;
+                        font-weight: 600 !important;
+                        color: #000000 !important;
+                    }
+                    .invoice-header .date {
+                        flex-direction: row !important;
+                        justify-content: center !important;
+                        gap: 4px !important;
+                        font-size: ${isNarrow ? '9px' : '10.5px'} !important;
+                        color: #000000 !important;
+                        margin-top: 2px !important;
+                    }
+                    .invoice-header .date span {
+                        padding: 0 !important;
+                    }
+                    .invoice-type-title {
+                        text-align: center !important;
+                        margin: 3px 0 !important;
+                        font-size: ${isNarrow ? '10.5px' : '12px'} !important;
+                        font-weight: 800 !important;
+                        color: #000000 !important;
+                    }
+                    .custom {
+                        display: flex !important;
+                        flex-wrap: wrap !important;
+                        justify-content: space-between !important;
+                        align-items: center !important;
+                        gap: 2px 6px !important;
+                        padding: 3px 0 4px 0 !important;
+                        margin-bottom: 4px !important;
+                        border-bottom: 1px dashed #000000 !important;
+                        font-size: ${isNarrow ? '9.5px' : '11px'} !important;
+                        color: #000000 !important;
+                    }
+                    .custom label {
+                        margin: 0 !important;
+                        color: #000000 !important;
+                    }
+                    /* Tables */
+                    table, .table {
+                        width: 100% !important;
+                        border-collapse: collapse !important;
+                        margin: 2px 0 4px 0 !important;
+                        color: #000000 !important;
+                        table-layout: fixed !important;
+                    }
+                    .table thead tr,
+                    .table tbody tr {
+                        border: none !important;
+                    }
+                    .table th,
+                    .table td {
+                        border: 1px solid #000000 !important;
+                        padding: ${isNarrow ? '2px 2px' : '3px 3px'} !important;
+                        font-size: ${isNarrow ? '9px' : '11px'} !important;
+                        font-weight: 600 !important;
+                        color: #000000 !important;
+                        vertical-align: middle !important;
+                        text-align: center !important;
+                        word-wrap: break-word !important;
+                        overflow-wrap: break-word !important;
+                        line-height: 1.25 !important;
+                    }
+                    .table thead th,
+                    .table-light th {
+                        background-color: #e6e6e6 !important;
+                        color: #000000 !important;
+                        font-weight: 800 !important;
+                        font-size: ${isNarrow ? '9px' : '11px'} !important;
+                        padding: ${isNarrow ? '3px 2px' : '4px 2px'} !important;
+                        text-transform: none !important;
+                        border: 1px solid #000000 !important;
+                    }
+                    /* 4-column invoice items layout: البيان | الكمية | السعر | الإجمالي */
+                    .invoice-items-table thead th:nth-child(1),
+                    .invoice-items-table tbody tr.item-row td:nth-child(1) {
+                        width: 40% !important;
+                        text-align: right !important;
+                        padding-right: 4px !important;
+                    }
+                    .invoice-items-table thead th:nth-child(2),
+                    .invoice-items-table tbody tr.item-row td:nth-child(2) {
+                        width: 12% !important;
+                        text-align: center !important;
+                    }
+                    .invoice-items-table thead th:nth-child(3),
+                    .invoice-items-table tbody tr.item-row td:nth-child(3) {
+                        width: 24% !important;
+                        text-align: center !important;
+                    }
+                    .invoice-items-table thead th:nth-child(4),
+                    .invoice-items-table tbody tr.item-row td:nth-child(4) {
+                        width: 24% !important;
+                        text-align: center !important;
+                    }
+                    /* Summary rows */
+                    .invoice-items-table tbody tr.summary-row td:first-child {
+                        text-align: right !important;
+                        padding-right: 4px !important;
+                        font-weight: 700 !important;
+                    }
+                    .invoice-items-table tbody tr.summary-row td.invoice-summary-val {
+                        text-align: left !important;
+                        padding: ${isNarrow ? '2px 4px' : '3px 6px'} !important;
+                        font-weight: 700 !important;
                         white-space: nowrap !important;
                     }
-                    .card {
-                        box-shadow: 0px 0px;
-                        border-radius: 0px;
-                        background-clip: padding-box;
-                        position: relative;
-                        display: flex;
-                        flex-direction: column;
-                        min-width: 0;
-                        word-wrap: break-word;
-                        background-color: #fff;
-                        border: 0 solid #d9dee3;
+                    .invoice-items-table tbody tr.summary-row-start td {
+                        border-top: 2px solid #000000 !important;
                     }
-                    .card-body{
-                        flex: 1 1 auto;
-                        padding: 1.5rem 1.5rem;
+                    .invoice-items-table tbody tr.summary-row-highlight td {
+                        background-color: #efefef !important;
+                        font-weight: 800 !important;
+                        font-size: ${isNarrow ? '9.5px' : '11.5px'} !important;
                     }
-                    .card-header {
-                        padding: 1.5rem 1.5rem;
-                        margin-bottom: 0;
-                        background-color: transparent;
-                        border-bottom: 0 solid #d9dee3;
+                    /* Payments receipt table */
+                    .table-payments th,
+                    .table-payments td {
+                        width: 50% !important;
+                        text-align: center !important;
                     }
-                    .py-3 {
-                        padding-top: 1rem !important;
-                        padding-bottom: 1rem !important;
+                    .pos-receipt h5 {
+                        text-align: center !important;
+                        margin: 0 0 4px 0 !important;
+                        padding-bottom: 3px !important;
+                        border-bottom: 1.5px dashed #000000 !important;
+                        font-size: ${isNarrow ? '11.5px' : '13px'} !important;
+                        font-weight: 800 !important;
                     }
-                    .card-header, .card-footer {
-                        border-color: #d9dee3;
+                    .pos-receipt > p,
+                    .pos-receipt .card-body > p {
+                        margin: 2px 0 !important;
+                        font-size: ${isNarrow ? '9.5px' : '11px'} !important;
                     }
-                    table {
-                        caption-side: bottom;
-                        border-collapse: collapse;
+                    /* Footer & Signatures */
+                    .footer {
+                        display: flex !important;
+                        justify-content: space-between !important;
+                        align-items: center !important;
+                        gap: 6px !important;
+                        padding-top: 5px !important;
+                        margin-top: 3px !important;
+                        font-size: ${isNarrow ? '9px' : '10.5px'} !important;
+                        color: #000000 !important;
                     }
-                    .table {
-                        --bs-table-bg: transparent;
-                        --bs-table-accent-bg: transparent;
-                        --bs-table-striped-color: #697a8d;
-                        --bs-table-striped-bg: #f9fafb;
-                        --bs-table-active-color: #697a8d;
-                        --bs-table-active-bg: rgba(67, 89, 113, 0.1);
-                        --bs-table-hover-color: #697a8d;
-                        --bs-table-hover-bg: rgba(67, 89, 113, 0.06);
-                        width: 100%;
-                        color: #697a8d;
-                        vertical-align: middle;
-                        border-color: #d9dee3;
+                    .footer label {
+                        margin: 0 !important;
+                        color: #000000 !important;
                     }
-                    .table>thead {
-                        vertical-align: bottom;
+                    hr {
+                        border: none !important;
+                        border-top: 1px dashed #000000 !important;
+                        margin: 5px 0 !important;
                     }
-                    .table tr {
-                        border: 1px solid gray;
+                    .footer table,
+                    .table-borderless {
+                        border: none !important;
+                        margin: 0 !important;
                     }
-                    .table-light th {
-                        color: #566a7f !important;
-                        border-left: 1px solid lightgray;
-                        padding: 6px 3px;
-                        text-transform: uppercase;
-                        font-size: 0.75rem;
-                        letter-spacing: 1px;
+                    .footer table tr,
+                    .footer table th,
+                    .footer table td,
+                    .table-borderless tr,
+                    .table-borderless th,
+                    .table-borderless td {
+                        border: none !important;
+                        background: transparent !important;
+                        color: #000000 !important;
+                        padding: 2px 3px !important;
+                        text-align: center !important;
+                        font-size: ${isNarrow ? '9px' : '10.5px'} !important;
                     }
-                    .table> :not(caption)>*>* {
-                        background-color: var(--bs-table-bg);
-                        box-shadow: inset 0 0 0 9999px var(--bs-table-accent-bg);
+                    .footer table p {
+                        margin: 1px 0 0 0 !important;
+                        padding: 0 !important;
+                        font-weight: 600 !important;
                     }
-                    .footer table{
-                        border:0px !important;
-                    }
-                    .card-body{
-                        padding-top: 0.3;
-                        padding-bottom: 0.3;
-                    }
-                    @media print and (max-width: 800px) {
-                        .table tr td,
-                        .table th td {
-                            font-size: .75em;
-                            font-weight: bold;
-                        }
-                    }
-
-                    @media print and (min-width:800px){
-                        .table tr td,
-                        .table th td {
-                            font-size: 1.2em;
-                            font-weight: bold;
-                            padding:15px;
-                            border: 3px solid gray;
-                        }
-                        .table-light th{
-                            font-size: 1rem;
-                            padding: 15px 22px;
-                        }
+                    .pos-hide {
+                        display: none !important;
                     }
                 </style>
-           `;
+            `;
+
+            var a4Styles = `
+                <style>
+                    @page {
+                        size: A4 portrait;
+                        margin: 10mm;
+                    }
+                    * {
+                        box-sizing: border-box;
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
+                    }
+                    body {
+                        direction: rtl;
+                        background: #ffffff;
+                        color: #000000;
+                        font-family: 'Tahoma', 'Segoe UI', Arial, sans-serif;
+                        font-size: 12px;
+                        margin: 0;
+                        padding: 10px;
+                    }
+                    .print-header {
+                        display: block !important;
+                    }
+                    .print-hide {
+                        display: none !important;
+                    }
+                    .card, .card-header, .card-body {
+                        border: none !important;
+                        box-shadow: none !important;
+                        padding: 0 !important;
+                    }
+                    .table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin-top: 10px;
+                    }
+                    .table th, .table td {
+                        border: 1px solid #333;
+                        padding: 7px 6px;
+                        text-align: center;
+                        font-size: 12px;
+                        color: #000;
+                    }
+                    .table th {
+                        background-color: #e8f5e9;
+                        color: #1b5e20;
+                        font-weight: bold;
+                    }
+                </style>
+            `;
+
+            var wrapperClass = isA4 ? 'a4-report' : 'pos-receipt';
             newWin.document.open();
             newWin.document.write(`
-                <html dir="rtl">
+                <!DOCTYPE html>
+                <html lang="ar" dir="rtl">
                     <head>
-                        <title>Print</title>
-                        ${printStyles}
+                        <meta charset="utf-8" />
+                        <title>طباعة</title>
+                        ${isA4 ? a4Styles : posStyles}
                     </head>
-                    <body onload="window.print();window.close()">
-                        <div class="card-body">
+                    <body>
+                        <div class="${wrapperClass}">
                             ${divToPrint.innerHTML}
                         </div>
+                        <script>
+                            (function() {
+                                var printed = false;
+                                function triggerPrint() {
+                                    if (printed) return;
+                                    printed = true;
+                                    window.focus();
+                                    window.print();
+                                }
+                                window.onafterprint = function() {
+                                    window.close();
+                                };
+                                var imgs = document.querySelectorAll('img');
+                                var pending = 0;
+                                imgs.forEach(function(img) {
+                                    if (!img.complete) {
+                                        pending++;
+                                        img.onload = img.onerror = function() {
+                                            pending--;
+                                            if (pending <= 0) setTimeout(triggerPrint, 100);
+                                        };
+                                    }
+                                });
+                                if (pending === 0) {
+                                    window.onload = function() { setTimeout(triggerPrint, 120); };
+                                    setTimeout(triggerPrint, 250);
+                                } else {
+                                    setTimeout(triggerPrint, 1500);
+                                }
+                            })();
+                        <\/script>
                     </body>
                 </html>
             `);
