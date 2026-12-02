@@ -594,8 +594,8 @@
                         margin-top: 6px !important;
                         padding-top: 4px !important;
                         border-top: 1px dashed #000000 !important;
-                        font-size: ${isNarrow ? '7px' : '8px'} !important;
-                        font-weight: 400 !important;
+                        font-size: ${isNarrow ? '10px' : '13px'} !important;
+                        font-weight: 600 !important;
                         -webkit-text-stroke: 0 !important;
                         line-height: 1.4 !important;
                         color: #000000 !important;
