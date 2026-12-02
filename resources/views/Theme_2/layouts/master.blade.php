@@ -446,8 +446,8 @@
                     .table th,
                     .table td {
                         border: 1.5px solid #000000 !important;
-                        padding: ${isNarrow ? '8px 3px' : '10px 4px'} !important;
-                        font-size: ${isNarrow ? '12px' : '14.5px'} !important;
+                        padding: ${isNarrow ? '6px 3px' : '8px 4px'} !important;
+                        font-size: ${isNarrow ? '11px' : '13.5px'} !important;
                         font-weight: 900 !important;
                         color: #000000 !important;
                         background: #ffffff !important;
