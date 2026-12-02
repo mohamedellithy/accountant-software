@@ -277,7 +277,7 @@
             jQuery('.form-select2').select2();
         });
 
-        // print div (supports 'pos' thermal receipt mode and 'a4' report mode)
+        // print div (supports 'pos' full-width receipt mode and 'a4' report mode)
         function printDiv(element_id, mode = 'pos') {
             var divToPrint = document.getElementById(element_id);
             if (!divToPrint) return;
@@ -285,14 +285,13 @@
             var posWidth = {{ in_array((int) get_setting('pos_paper_width', 80), [58, 80]) ? (int) get_setting('pos_paper_width', 80) : 80 }};
             var isNarrow = posWidth <= 58;
             var isA4 = (mode === 'a4');
-            var winWidth = isA4 ? 950 : (isNarrow ? 320 : 420);
-            var newWin = window.open('', 'Print-Window', 'width=' + winWidth + ',height=650');
+            var winWidth = isA4 ? 950 : 850;
+            var newWin = window.open('', 'Print-Window', 'width=' + winWidth + ',height=700');
 
             var posStyles = `
                 <style>
                     @page {
-                        size: ${posWidth}mm auto;
-                        margin: 0;
+                        margin: 1mm;
                     }
                     * {
                         box-sizing: border-box !important;
@@ -301,24 +300,27 @@
                         letter-spacing: 0 !important;
                     }
                     html, body {
-                        width: 100%;
-                        max-width: ${posWidth}mm;
-                        margin: 0 auto !important;
+                        width: 100% !important;
+                        max-width: none !important;
+                        margin: 0 !important;
                         padding: 0 !important;
                         background: #ffffff !important;
                         color: #000000 !important;
                         font-family: 'Tahoma', 'Segoe UI', Arial, sans-serif !important;
-                        font-size: ${isNarrow ? '9.5px' : '11.5px'} !important;
+                        font-size: ${isNarrow ? '10.5px' : '12.5px'} !important;
                         font-weight: 600 !important;
                         line-height: 1.35 !important;
                         direction: rtl !important;
                     }
                     .pos-receipt {
-                        width: 100%;
-                        padding: ${isNarrow ? '1.5mm 2mm' : '2mm 3mm'};
-                        margin: 0;
+                        width: 100% !important;
+                        max-width: none !important;
+                        padding: ${isNarrow ? '1mm' : '1mm 1.5mm'} !important;
+                        margin: 0 !important;
                     }
                     .card, .card-header, .card-body, .py-3, .mb-4, .table-responsive {
+                        width: 100% !important;
+                        max-width: none !important;
                         padding: 0 !important;
                         margin: 0 !important;
                         border: none !important;
@@ -350,6 +352,7 @@
                         padding-bottom: 4px !important;
                         margin-bottom: 4px !important;
                         border-bottom: 1.5px dashed #000000 !important;
+                        width: 100% !important;
                     }
                     .invoice-header > div {
                         display: flex !important;
@@ -360,8 +363,8 @@
                         margin: 0 !important;
                     }
                     .invoice-header img {
-                        max-height: ${isNarrow ? '30px' : '40px'} !important;
-                        max-width: ${isNarrow ? '90px' : '120px'} !important;
+                        max-height: ${isNarrow ? '32px' : '45px'} !important;
+                        max-width: ${isNarrow ? '100px' : '140px'} !important;
                         object-fit: contain !important;
                         display: block !important;
                         margin: 0 auto 2px auto !important;
@@ -370,7 +373,7 @@
                         text-align: center !important;
                     }
                     .invoice-header .head strong {
-                        font-size: ${isNarrow ? '12.5px' : '15px'} !important;
+                        font-size: ${isNarrow ? '13.5px' : '16px'} !important;
                         font-weight: 800 !important;
                         color: #000000 !important;
                         display: block !important;
@@ -378,7 +381,7 @@
                     }
                     .invoice-header .head p {
                         margin: 2px 0 0 0 !important;
-                        font-size: ${isNarrow ? '9.5px' : '11px'} !important;
+                        font-size: ${isNarrow ? '10.5px' : '12px'} !important;
                         font-weight: 600 !important;
                         color: #000000 !important;
                     }
@@ -386,7 +389,7 @@
                         flex-direction: row !important;
                         justify-content: center !important;
                         gap: 4px !important;
-                        font-size: ${isNarrow ? '9px' : '10.5px'} !important;
+                        font-size: ${isNarrow ? '10px' : '11.5px'} !important;
                         color: #000000 !important;
                         margin-top: 2px !important;
                     }
@@ -396,7 +399,7 @@
                     .invoice-type-title {
                         text-align: center !important;
                         margin: 3px 0 !important;
-                        font-size: ${isNarrow ? '10.5px' : '12px'} !important;
+                        font-size: ${isNarrow ? '11.5px' : '13px'} !important;
                         font-weight: 800 !important;
                         color: #000000 !important;
                     }
@@ -409,8 +412,9 @@
                         padding: 3px 0 4px 0 !important;
                         margin-bottom: 4px !important;
                         border-bottom: 1px dashed #000000 !important;
-                        font-size: ${isNarrow ? '9.5px' : '11px'} !important;
+                        font-size: ${isNarrow ? '10.5px' : '12px'} !important;
                         color: #000000 !important;
+                        width: 100% !important;
                     }
                     .custom label {
                         margin: 0 !important;
@@ -419,6 +423,7 @@
                     /* Tables */
                     table, .table {
                         width: 100% !important;
+                        max-width: none !important;
                         border-collapse: collapse !important;
                         margin: 2px 0 4px 0 !important;
                         color: #000000 !important;
@@ -431,30 +436,30 @@
                     .table th,
                     .table td {
                         border: 1px solid #000000 !important;
-                        padding: ${isNarrow ? '2px 2px' : '3px 3px'} !important;
-                        font-size: ${isNarrow ? '9px' : '11px'} !important;
+                        padding: ${isNarrow ? '2px 2px' : '3px 4px'} !important;
+                        font-size: ${isNarrow ? '10px' : '12.5px'} !important;
                         font-weight: 600 !important;
                         color: #000000 !important;
                         vertical-align: middle !important;
                         text-align: center !important;
                         word-wrap: break-word !important;
                         overflow-wrap: break-word !important;
-                        line-height: 1.25 !important;
+                        line-height: 1.3 !important;
                     }
                     .table thead th,
                     .table-light th {
                         background-color: #e6e6e6 !important;
                         color: #000000 !important;
                         font-weight: 800 !important;
-                        font-size: ${isNarrow ? '9px' : '11px'} !important;
-                        padding: ${isNarrow ? '3px 2px' : '4px 2px'} !important;
+                        font-size: ${isNarrow ? '10px' : '12.5px'} !important;
+                        padding: ${isNarrow ? '3px 2px' : '4px 3px'} !important;
                         text-transform: none !important;
                         border: 1px solid #000000 !important;
                     }
                     /* 4-column invoice items layout: البيان | الكمية | السعر | الإجمالي */
                     .invoice-items-table thead th:nth-child(1),
                     .invoice-items-table tbody tr.item-row td:nth-child(1) {
-                        width: 40% !important;
+                        width: 42% !important;
                         text-align: right !important;
                         padding-right: 4px !important;
                     }
@@ -465,12 +470,12 @@
                     }
                     .invoice-items-table thead th:nth-child(3),
                     .invoice-items-table tbody tr.item-row td:nth-child(3) {
-                        width: 24% !important;
+                        width: 23% !important;
                         text-align: center !important;
                     }
                     .invoice-items-table thead th:nth-child(4),
                     .invoice-items-table tbody tr.item-row td:nth-child(4) {
-                        width: 24% !important;
+                        width: 23% !important;
                         text-align: center !important;
                     }
                     /* Summary rows */
@@ -491,7 +496,7 @@
                     .invoice-items-table tbody tr.summary-row-highlight td {
                         background-color: #efefef !important;
                         font-weight: 800 !important;
-                        font-size: ${isNarrow ? '9.5px' : '11.5px'} !important;
+                        font-size: ${isNarrow ? '10.5px' : '13px'} !important;
                     }
                     /* Payments receipt table */
                     .table-payments th,
@@ -504,13 +509,13 @@
                         margin: 0 0 4px 0 !important;
                         padding-bottom: 3px !important;
                         border-bottom: 1.5px dashed #000000 !important;
-                        font-size: ${isNarrow ? '11.5px' : '13px'} !important;
+                        font-size: ${isNarrow ? '12px' : '14px'} !important;
                         font-weight: 800 !important;
                     }
                     .pos-receipt > p,
                     .pos-receipt .card-body > p {
                         margin: 2px 0 !important;
-                        font-size: ${isNarrow ? '9.5px' : '11px'} !important;
+                        font-size: ${isNarrow ? '10.5px' : '12px'} !important;
                     }
                     /* Footer & Signatures */
                     .footer {
@@ -520,8 +525,9 @@
                         gap: 6px !important;
                         padding-top: 5px !important;
                         margin-top: 3px !important;
-                        font-size: ${isNarrow ? '9px' : '10.5px'} !important;
+                        font-size: ${isNarrow ? '10px' : '11.5px'} !important;
                         color: #000000 !important;
+                        width: 100% !important;
                     }
                     .footer label {
                         margin: 0 !important;
@@ -536,6 +542,7 @@
                     .table-borderless {
                         border: none !important;
                         margin: 0 !important;
+                        width: 100% !important;
                     }
                     .footer table tr,
                     .footer table th,
@@ -548,7 +555,7 @@
                         color: #000000 !important;
                         padding: 2px 3px !important;
                         text-align: center !important;
-                        font-size: ${isNarrow ? '9px' : '10.5px'} !important;
+                        font-size: ${isNarrow ? '10px' : '11.5px'} !important;
                     }
                     .footer table p {
                         margin: 1px 0 0 0 !important;
@@ -557,6 +564,54 @@
                     }
                     .pos-hide {
                         display: none !important;
+                    }
+                    /* Wider paper or scaled POS drivers (> 90mm / 340px): scale font up proportionally so it stays crisp and large */
+                    @media (min-width: 341px) {
+                        html, body {
+                            font-size: 15px !important;
+                        }
+                        .pos-receipt {
+                            padding: 3mm 4mm !important;
+                        }
+                        .invoice-header img {
+                            max-height: 60px !important;
+                            max-width: 180px !important;
+                        }
+                        .invoice-header .head strong {
+                            font-size: 22px !important;
+                        }
+                        .invoice-header .head p {
+                            font-size: 14px !important;
+                        }
+                        .invoice-header .date,
+                        .custom,
+                        .footer,
+                        .footer table th,
+                        .footer table td,
+                        .table-borderless th,
+                        .table-borderless td {
+                            font-size: 14px !important;
+                        }
+                        .invoice-type-title,
+                        .pos-receipt h5 {
+                            font-size: 17px !important;
+                        }
+                        .table th,
+                        .table td {
+                            padding: 6px 8px !important;
+                            font-size: 15px !important;
+                        }
+                        .table thead th,
+                        .table-light th {
+                            padding: 7px 6px !important;
+                            font-size: 16px !important;
+                        }
+                        .invoice-items-table tbody tr.summary-row-highlight td {
+                            font-size: 17px !important;
+                        }
+                        .invoice-items-table tbody tr.summary-row td.invoice-summary-val {
+                            padding: 6px 10px !important;
+                        }
                     }
                 </style>
             `;
