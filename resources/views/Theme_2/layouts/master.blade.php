@@ -589,6 +589,17 @@
                     .pos-hide {
                         display: none !important;
                     }
+                    .pos-dev-footer {
+                        text-align: center !important;
+                        margin-top: 6px !important;
+                        padding-top: 4px !important;
+                        border-top: 1px dashed #000000 !important;
+                        font-size: ${isNarrow ? '7px' : '8px'} !important;
+                        font-weight: 400 !important;
+                        -webkit-text-stroke: 0 !important;
+                        line-height: 1.4 !important;
+                        color: #000000 !important;
+                    }
                     /* Medium paper (341px - 599px) */
                     @media (min-width: 341px) {
                         html, body {
@@ -635,6 +646,11 @@
                         }
                         .invoice-items-table tbody tr.summary-row-highlight td {
                             font-size: 21px !important;
+                        }
+                        .pos-dev-footer {
+                            font-size: 10px !important;
+                            font-weight: 400 !important;
+                            -webkit-text-stroke: 0 !important;
                         }
                     }
                     /* Wide paper / A4-scaled-to-POS thermal drivers (600px+) */
@@ -689,6 +705,11 @@
                         .invoice-items-table tbody tr.summary-row-start td {
                             border-top-width: 3.5px !important;
                         }
+                        .pos-dev-footer {
+                            font-size: 12px !important;
+                            font-weight: 400 !important;
+                            -webkit-text-stroke: 0 !important;
+                        }
                     }
                 </style>
             `;
@@ -741,6 +762,15 @@
                         color: #1b5e20;
                         font-weight: bold;
                     }
+                    .pos-dev-footer {
+                        text-align: center;
+                        margin-top: 14px;
+                        padding-top: 6px;
+                        border-top: 1px dashed #666;
+                        font-size: 9px;
+                        font-weight: 400;
+                        color: #333;
+                    }
                 </style>
             `;
 
@@ -757,6 +787,9 @@
                     <body>
                         <div class="${wrapperClass}">
                             ${divToPrint.innerHTML}
+                            <div class="pos-dev-footer">
+                                تطوير وتشغيل بواسطة [multi-solutions] لحلول البرمجيات وتكنولوجيا المعلومات ( 201080766906 )
+                            </div>
                         </div>
                         <script>
                             (function() {
