@@ -446,7 +446,7 @@
                     .table th,
                     .table td {
                         border: 1.5px solid #000000 !important;
-                        padding: ${isNarrow ? '6px 3px' : '8px 4px'} !important;
+                        padding: ${isNarrow ? '4px 3px' : '5px 4px'} !important;
                         font-size: ${isNarrow ? '11px' : '13.5px'} !important;
                         font-weight: 900 !important;
                         color: #000000 !important;
@@ -455,7 +455,7 @@
                         text-align: center !important;
                         word-wrap: break-word !important;
                         overflow-wrap: break-word !important;
-                        line-height: 1.85 !important;
+                        line-height: 1.45 !important;
                     }
                     .table thead th,
                     .table-light th {
@@ -463,10 +463,10 @@
                         color: #000000 !important;
                         font-weight: 900 !important;
                         font-size: ${isNarrow ? '12.5px' : '15px'} !important;
-                        padding: ${isNarrow ? '9px 3px' : '11px 4px'} !important;
+                        padding: ${isNarrow ? '5px 3px' : '6px 4px'} !important;
                         text-transform: none !important;
                         border: 2px solid #000000 !important;
-                        line-height: 1.75 !important;
+                        line-height: 1.4 !important;
                     }
                     /* 4-column invoice items layout: البيان | الكمية | السعر | الإجمالي */
                     .invoice-items-table thead th:nth-child(1),
@@ -634,13 +634,13 @@
                         }
                         .table th,
                         .table td {
-                            padding: 12px 6px !important;
+                            padding: 7px 6px !important;
                             font-size: 19px !important;
                             border-width: 2px !important;
                         }
                         .table thead th,
                         .table-light th {
-                            padding: 13px 6px !important;
+                            padding: 8px 6px !important;
                             font-size: 20px !important;
                             border-width: 2.5px !important;
                         }
@@ -687,13 +687,13 @@
                         }
                         .table th,
                         .table td {
-                            padding: 16px 8px !important;
+                            padding: 9px 8px !important;
                             font-size: 24px !important;
                             border-width: 2.5px !important;
                         }
                         .table thead th,
                         .table-light th {
-                            padding: 18px 8px !important;
+                            padding: 10px 8px !important;
                             font-size: 26px !important;
                             border-width: 3px !important;
                         }
